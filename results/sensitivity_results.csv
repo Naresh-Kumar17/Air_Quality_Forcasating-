@@ -1,4 +1,4 @@
 version,RMSE,MAE
-All features,6.42,4.71
-Without weather,6.61,4.8
-Shorter training window,6.46,4.83
+All features,6.98,5.09
+Without weather,7.33,5.32
+Shorter training window,7.22,5.46
