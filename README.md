@@ -4,7 +4,7 @@ Course project for Introduction to Data Science.
 
 **Team:** Naresh Kumar (25K-2501) and Syed Zaid Khalid (25K-2522)
 
-Forecasts PM2.5 in Karachi for 1 to 72 hours ahead, flags unusual pollution spikes, and shows everything in an interactive dashboard. The full write-up is in [`docs/Karachi_Air_Quality_Report.docx`](docs/Karachi_Air_Quality_Report.docx).
+Forecasts PM2.5 in Karachi for 1 to 72 hours ahead, flags unusual pollution spikes, and shows everything in an interactive dashboard. Air-quality values come from Open-Meteo's CAMS model, not local ground sensors.
 
 ## Project structure
 
@@ -13,13 +13,12 @@ Air_Quality_Forecasting/
 ├── README.md
 ├── requirements.txt
 ├── src/                      scripts that download and prepare data
-│   ├── paths.py                  where every file lives
+│   ├── paths.py                  shared project paths
 │   ├── data_download.py          shared Open-Meteo download code
 │   ├── backfill.py               download the history (run once)
 │   ├── refresh.py                download fresh data and rebuild the dashboard files
 │   ├── collector.py              save a reading every hour (keep it running)
 │   ├── collect_once.py           save one reading (used by collector.py and the GitHub Action)
-│   ├── weather_forecast_test.py  quick test of tomorrow's weather forecast as an input
 │   └── run_all.py                rebuild everything with one command
 ├── notebooks/
 │   ├── karachi_air_quality_full.ipynb   the whole analysis (Parts 1 to 5)
@@ -39,28 +38,29 @@ Air_Quality_Forecasting/
 ## Data
 
 - **Source:** Open-Meteo Air Quality API and Weather API (free, no key). The air quality values are model data (CAMS), not ground sensors.
-- **Place and period:** Karachi (24.86, 67.01), hourly, 1500 days by default (set `history_days` in `src/backfill.py` and `src/refresh.py`).
+- **Place and period:** Karachi (24.86, 67.01), hourly, 730 days by default (set `history_days` in `src/backfill.py` and `src/refresh.py`).
 - **Columns:** `pm2_5`, `pm10`, `nitrogen_dioxide`, `ozone`, `temperature_2m`, `relative_humidity_2m`, `wind_speed_10m`, plus day-ahead weather forecasts.
 
 ## Quick start
 
-Run everything from the project folder.
+Run commands from the project folder. Install the dependencies first:
 
 ```
-pip install -r requirements.txt
-python src/backfill.py
+python -m pip install -r requirements.txt
 python src/run_all.py
 python -m streamlit run app/app.py
 ```
 
-`run_all.py` downloads the data and runs the whole notebook (several minutes). If you already ran `backfill.py`, you can run the notebook yourself instead:
-`python -m jupyter notebook`, open `notebooks/karachi_air_quality_full.ipynb`, and choose Run > Run All Cells.
+`run_all.py` downloads the history and executes the notebook from top to bottom. It can take several minutes. The executed notebook is saved under `notebooks/executed/`.
 
 | I want to... | Command |
 |---|---|
-| Update the dashboard with newer data | `python src/refresh.py`, then restart the dashboard |
+| Download history once | `python src/backfill.py` |
+| Refresh history and dashboard data | `python src/refresh.py`, then reload the dashboard |
 | Collect live data every hour | `python src/collector.py` |
-| Test tomorrow's weather forecast as an input | `python src/weather_forecast_test.py` |
+| Open and run the notebook manually | `python -m jupyter notebook` then open `notebooks/karachi_air_quality_full.ipynb` |
+
+Scripts use paths rooted at the repository, so you can also launch them from another working directory using their full path.
 
 ## Notebook parts
 
