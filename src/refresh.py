@@ -1,22 +1,24 @@
 # REFRESH: download new data and rebuild the files the dashboard reads
 # Run this whenever you want the dashboard to show up-to-date data:
-#     python refresh.py
-# Then start the dashboard again:
-#     python -m streamlit run app.py
+#     python src/refresh.py
+# Then reload the dashboard:
+#     python -m streamlit run app/app.py
 #
 # What it does:
 #   1. downloads the last 730 days of hourly data (up to now)
 #   2. cleans it and adds the same features as analysis.ipynb  -> clean_data.csv
 #   3. flags spikes with Isolation Forest and a simple rule      -> spike_flags.csv
 
-import os
 import shutil
 import pandas as pd
 from sklearn.ensemble import IsolationForest
 from data_download import get_history
+from paths import (CLEAN_CSV, DATA_RAW, HISTORY_CSV, ROOT, SPIKE_FLAGS_CSV,
+                   ensure_project_dirs)
 
 # ---------- step 1: download fresh data ----------
 print("Step 1: downloading fresh data...")
+ensure_project_dirs()
 
 # how many days to download (same number you used in backfill.py)
 history_days = 730
@@ -30,10 +32,10 @@ if table is None:
 now = pd.Timestamp.now(tz="Asia/Karachi").tz_localize(None)
 
 # keep a copy of the old history file before replacing it
-if os.path.exists("karachi_aq_history.csv"):
-    shutil.copy("karachi_aq_history.csv", "karachi_aq_history_old.csv")
+if HISTORY_CSV.exists():
+    shutil.copy2(HISTORY_CSV, DATA_RAW / "karachi_aq_history_old.csv")
 
-table.to_csv("karachi_aq_history.csv", index=False)
+table.to_csv(HISTORY_CSV, index=False)
 print("Your computer clock says:", now)
 print("Downloaded rows:", len(table))
 print("First hour:", table["time"].min())
@@ -82,8 +84,8 @@ for name in table.columns:
 table = table.dropna(subset=check_columns)
 table = table.reset_index(drop=True)
 
-table.to_csv("clean_data.csv", index=False)
-print("Saved clean_data.csv with", len(table), "rows")
+table.to_csv(CLEAN_CSV, index=False)
+print("Saved", CLEAN_CSV.relative_to(ROOT), "with", len(table), "rows")
 
 # ---------- step 3: flag spikes ----------
 print("Step 3: flagging spikes...")
@@ -110,8 +112,8 @@ limit = train_table["pm2_5"].quantile(0.95)
 table["rule_spike"] = 0
 table.loc[table["pm2_5"] > limit, "rule_spike"] = 1
 
-table[["time", "pm2_5", "if_spike", "rule_spike"]].to_csv("spike_flags.csv", index=False)
-print("Saved spike_flags.csv")
+table[["time", "pm2_5", "if_spike", "rule_spike"]].to_csv(SPIKE_FLAGS_CSV, index=False)
+print("Saved", SPIKE_FLAGS_CSV.relative_to(ROOT))
 
 print("")
 print("Done. Latest hour in the dashboard will be:", table["time"].max())

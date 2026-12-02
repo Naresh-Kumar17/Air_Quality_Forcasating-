@@ -28,8 +28,9 @@ def ask_api(url, settings):
     for attempt in range(3):
         try:
             answer = requests.get(url, params=settings, timeout=60)
+            answer.raise_for_status()
             data = answer.json()
-            if "hourly" in data:
+            if "hourly" in data and "time" in data["hourly"]:
                 return data
             print("API said:", data.get("reason", "no data"))
         except Exception as error:

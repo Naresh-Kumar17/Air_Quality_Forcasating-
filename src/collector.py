@@ -1,7 +1,7 @@
 # PHASE 1 - Step 2: collect NEW data every hour
 # Keep this running (laptop on) until the end of the project.
-# Every hour it saves a reading to live_data.csv and Open-Meteo's own
-# 24-hour forecast to forecast_log.csv (used for Check B in the notebook).
+# Every hour it saves a reading to data/raw/live_data.csv and Open-Meteo's own
+# 24-hour forecast to data/raw/forecast_log.csv (used for Check B in the notebook).
 # To stop it: press Ctrl + C
 #
 # No laptop? The GitHub Action in .github/workflows/collect.yml does the same job every hour.

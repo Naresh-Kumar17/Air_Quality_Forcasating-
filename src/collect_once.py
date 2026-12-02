@@ -6,12 +6,13 @@
 import os
 import requests
 import pandas as pd
+from paths import FORECAST_LOG_CSV, LIVE_CSV, ensure_project_dirs
 
 air_url = "https://air-quality-api.open-meteo.com/v1/air-quality"
 weather_url = "https://api.open-meteo.com/v1/forecast"
 
-live_file = "live_data.csv"
-log_file = "forecast_log.csv"
+live_file = LIVE_CSV
+log_file = FORECAST_LOG_CSV
 
 
 def save_row(row, file_name):
@@ -24,6 +25,7 @@ def save_row(row, file_name):
 
 
 def collect_one_reading():
+    ensure_project_dirs()
     # ask for the latest air quality
     air_settings = {
         "latitude": 24.86,
@@ -32,6 +34,7 @@ def collect_one_reading():
         "timezone": "Asia/Karachi",
     }
     air_answer = requests.get(air_url, params=air_settings, timeout=60)
+    air_answer.raise_for_status()
     air_now = air_answer.json()["current"]
 
     # ask for the latest weather
@@ -42,6 +45,7 @@ def collect_one_reading():
         "timezone": "Asia/Karachi",
     }
     weather_answer = requests.get(weather_url, params=weather_settings, timeout=60)
+    weather_answer.raise_for_status()
     weather_now = weather_answer.json()["current"]
 
     # one row for live_data.csv (same column names as the history file)
@@ -67,6 +71,7 @@ def collect_one_reading():
         "timezone": "Asia/Karachi",
     }
     forecast_answer = requests.get(air_url, params=forecast_settings, timeout=60)
+    forecast_answer.raise_for_status()
     forecast_table = pd.DataFrame(forecast_answer.json()["hourly"])
     forecast_table["time"] = pd.to_datetime(forecast_table["time"])
 
@@ -85,6 +90,6 @@ def collect_one_reading():
         print("Saved Open-Meteo forecast for", target_time)
 
 
-# this part runs only when you start this file directly (python collect_once.py)
+# this part runs only when you start this file directly (python src/collect_once.py)
 if __name__ == "__main__":
     collect_one_reading()
